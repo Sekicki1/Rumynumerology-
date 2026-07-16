@@ -70,7 +70,7 @@
 
 <div style="{{ pageFadeStyle }}">
 
-  <div style="position:fixed;inset:0;z-index:5;overflow:hidden;pointer-events:none;opacity:0.3;">
+  <div style="position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none;opacity:0.3;">
     <sc-for list="{{ bgSymbols }}" as="sym" hint-placeholder-count="16">
       <span style="{{ sym.style }}">{{ sym.glyph }}</span>
     </sc-for>
@@ -78,6 +78,8 @@
       <span style="{{ fsym.style }}">{{ fsym.glyph }}</span>
     </sc-for>
   </div>
+
+  <div style="{{ themeWrapperStyle }}">
 
   <nav class="rml-nav-bar" style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 40px;position:sticky;top:0;background:color-mix(in oklab, var(--color-bg) 88%, transparent);backdrop-filter:blur(10px);box-shadow:0 1px 0 0 var(--color-neutral-800), 0 12px 24px -12px rgba(0,0,0,0.5);z-index:10;">
     <div style="display:flex;align-items:center;gap:10px;min-width:0;">
@@ -93,6 +95,9 @@
       <a href="#about" onClick="{{ onNavAbout }}" style="font-size:14px;color:var(--color-neutral-300);padding:8px 16px;border-radius:999px;transition:background .2s ease,color .2s ease;" style-hover="background:color-mix(in oklab, var(--color-accent) 16%, transparent);color:var(--color-text);">{{ t.nav.about }}</a>
     </div>
     <div style="display:flex;align-items:center;gap:14px;">
+      <button onClick="{{ onToggleDarkMode }}" style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;flex-shrink:0;border:1px solid var(--color-neutral-700);background:transparent;border-radius:999px;cursor:pointer;transition:border-color .2s ease;" style-hover="border-color:var(--color-accent-500);">
+        <span style="{{ themeIconStyle }}">{{ themeIcon }}</span>
+      </button>
       <div style="position:relative;">
         <button class="rml-lang-btn-main" onClick="{{ onToggleLangMenu }}" style="display:flex;align-items:center;gap:8px;border:1px solid var(--color-neutral-700);background:color-mix(in oklab, var(--color-neutral-900) 60%, transparent);color:var(--color-text);font-family:var(--font-body);font-size:14px;padding:8px 14px;border-radius:999px;cursor:pointer;transition:border-color .2s ease, box-shadow .2s ease;" style-hover="border-color:var(--color-accent-500);box-shadow:0 0 0 3px color-mix(in oklab, var(--color-accent) 18%, transparent);">
           <span>{{ currentLangFlag }}</span>
@@ -115,6 +120,7 @@
   </nav>
 
   <div style="{{ mobileMenuStyle }}">
+    <button onClick="{{ onToggleDarkMode }}" style="display:flex;align-items:center;gap:8px;background:transparent;border:none;color:var(--color-neutral-200);font-size:15px;padding:12px 4px;border-bottom:1px solid var(--color-neutral-800);text-align:left;cursor:pointer;"><span style="{{ themeIconStyle }}">{{ themeIcon }}</span> {{ themeLabel }}</button>
     <a href="#home" onClick="{{ onNavHomeMobile }}" style="font-size:16px;color:var(--color-neutral-200);padding:12px 4px;border-bottom:1px solid var(--color-neutral-800);">{{ t.nav.home }}</a>
     <a href="#problem" onClick="{{ onNavMethodMobile }}" style="font-size:16px;color:var(--color-neutral-200);padding:12px 4px;border-bottom:1px solid var(--color-neutral-800);">{{ t.nav.method }}</a>
     <a href="#offer" onClick="{{ onNavServicesMobile }}" style="font-size:16px;color:var(--color-neutral-200);padding:12px 4px;border-bottom:1px solid var(--color-neutral-800);">{{ t.nav.services }}</a>
@@ -324,6 +330,8 @@
     </div>
     <div style="max-width:1400px;margin:24px auto 0;font-size:12px;color:var(--color-neutral-500);">© 2022-2026 RumySekicki.com. {{ t.footer.rights }}</div>
   </footer>
+
+  </div>
 
 </div>
 
@@ -701,7 +709,7 @@ const FADE_SYMBOLS = FADE_GLYPHS.map((glyph, i) => {
 const LOGO_GLYPHS = ['7', '3', '9', '11', '\u221E', '\u2609'];
 
 class Component extends DCLogic {
-  state = { lang: 'bg', heroHover: false, langMenuOpen: false, logoIdx: 0, logoVisible: true, faqOpen: null, mobileMenuOpen: false };
+  state = { lang: 'bg', heroHover: false, langMenuOpen: false, logoIdx: 0, logoVisible: true, faqOpen: null, mobileMenuOpen: false, darkMode: true };
 
   componentDidMount() {
     this._logoTimer = setInterval(() => {
@@ -742,6 +750,14 @@ class Component extends DCLogic {
           'transition:' + (hovering ? enterTransition : leaveTransition) + ';'
       };
     });
+    const dark = this.state.darkMode;
+    const themeVars = dark ? '' :
+      '--color-bg:#f7f6f3;--color-text:#1c1b1a;' +
+      '--color-neutral-100:#141312;--color-neutral-200:#2e2c29;--color-neutral-300:#4a4844;--color-neutral-400:#6b6862;' +
+      '--color-neutral-700:#cfccc6;--color-neutral-800:#e5e3df;--color-neutral-900:#ffffff;' +
+      '--color-accent-100:#4a3f8a;--color-accent-300:#5b4fa8;' +
+      '--color-section-bg:#efece6;';
+    const themeWrapperStyle = 'position:relative;z-index:2;';
     const lang = this.state.lang;
     const t = TRANSLATIONS[lang];
     const langs = Object.keys(TRANSLATIONS).map(code => ({
@@ -786,7 +802,12 @@ class Component extends DCLogic {
       currentLangFlag: LANG_META[lang].flag,
       currentLangLabel: LANG_META[lang].label,
       langMenuStyle,
-      pageFadeStyle: 'background:var(--color-bg);color:var(--color-text);font-family:var(--font-body);min-height:100vh;position:relative;opacity:' + (this.state.fading ? 0 : 1) + ';transition:opacity .35s ease;',
+      themeWrapperStyle,
+      themeIcon: dark ? '\u2600' : '\u263D',
+      themeLabel: dark ? 'Light mode' : 'Dark mode',
+      themeIconStyle: 'font-size:16px;color:var(--color-text);line-height:1;',
+      onToggleDarkMode: () => this.setState(s => ({ darkMode: !s.darkMode })),
+      pageFadeStyle: themeVars + 'background:var(--color-bg);color:var(--color-text);font-family:var(--font-body);min-height:100vh;position:relative;opacity:' + (this.state.fading ? 0 : 1) + ';transition:opacity .35s ease, background .3s ease, color .3s ease;',
       onNavHome: (e) => { e.preventDefault(); this.navigateTo('home'); },
       onNavMethod: (e) => { e.preventDefault(); this.navigateTo('problem'); },
       onNavServices: (e) => { e.preventDefault(); this.navigateTo('offer'); },
